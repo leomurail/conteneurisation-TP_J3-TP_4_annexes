@@ -1,0 +1,9 @@
+ops/dev.env
+ops/postgres_password
+dist/
+__pycache__/
+*.whl
+.venv/
+node_modules/
+reports/todo-api-trivy.txt
+reports/todo-api.bom.json

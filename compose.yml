@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: ./ops/dev.env
+    secrets:
+      - db_password
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: ./api
+    image: todo-api:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./ops/dev.env
+    secrets:
+      - db_password
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    image: todo-frontend:latest
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "8081:80"
+
+volumes:
+  pgdata:
+
+secrets:
+  db_password:
+    file: ./ops/postgres_password
