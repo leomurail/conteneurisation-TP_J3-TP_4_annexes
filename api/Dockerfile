@@ -9,7 +9,7 @@ COPY pyproject.toml poetry.lock*? .
 RUN pip install --upgrade pip \
     && pip install poetry \
     && poetry config virtualenvs.create false \
-    && poetry install --only main --no-root --no-interaction
+    && poetry install --no-root --no-interaction
 COPY . .
 RUN poetry build
 

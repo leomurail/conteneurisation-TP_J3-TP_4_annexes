@@ -19,15 +19,16 @@ build:
 
 test-api:
 	docker build -t todo-api:test --target builder api
-	docker run --rm todo-api:test poetry run pytest -q
+	docker run --rm -e PYTHONPATH=. todo-api:test poetry run pytest -q
 
 test-front:
 	docker run --rm -v "$(PWD)/frontend:/app" -w /app node:20-alpine npm test
 
 scan:
 	docker build -t todo-api:latest api
-	trivy image --format table --output reports/todo-api-trivy.txt todo-api:latest || true
-	trivy image --format cyclonedx --output reports/todo-api.bom.json todo-api:latest || true
+	mkdir -p reports
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(PWD)/reports:/reports" aquasec/trivy image --format table --output /reports/todo-api-trivy.txt todo-api:latest || true
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(PWD)/reports:/reports" aquasec/trivy image --format cyclonedx --output /reports/todo-api.bom.json todo-api:latest || true
 
 registry-start:
 	docker run -d -p 5001:5000 --name registry registry:2 || true
